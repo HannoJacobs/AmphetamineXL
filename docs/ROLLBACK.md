@@ -45,13 +45,28 @@ Record the app bundle version and executable checksum, login registration, the a
 | App bundle | v2.3.3 in `/Applications/AmphetamineXL.app` | Moved to Trash. Executable hash matched the original. |
 | Startup | Listed under Open at Login and allowed in the background | Removed via System Settings. The login and background entries disappeared. No matching launchd job or plist was found in the user or system startup directories checked. |
 | Runtime | App and its `caffeinate -s` helper held sleep assertions | Native graceful quit stopped both. The app recorded a clean shutdown. The saved active preference was then set to false. |
-| Battery and charger | `standby=0`, `hibernatemode=0`, `sleep=0`, `displaysleep=0` | `standby=1`, `hibernatemode=3`, `sleep=10`, `displaysleep=5` |
+| Battery | `standby=0`, `hibernatemode=0`, `sleep=0`, `displaysleep=0` | `standby=1`, `hibernatemode=3`, `sleep=10`, `displaysleep=0` |
+| Charger | `standby=0`, `hibernatemode=0`, `sleep=0`, `displaysleep=0` | `standby=1`, `hibernatemode=3`, `sleep=0`, `displaysleep=0` |
 | System sleep | `SleepDisabled=1`, including immediately after graceful quit | Explicitly set to `0`. macOS reported that lid close causes sleep. |
 | Admin rule | `/etc/sudoers.d/amphetaminexl` gave passwordless `pmset` access | Removed the app's drop-in with admin authorization. `visudo -c` passed and a fresh noninteractive `sudo pmset` required a password. |
 
-The 10-minute system timer and 5-minute display timer use the portable recovery profile in step 3. No sleep-capable snapshot of the original timers was available. The app's support files and logs were kept for recovery.
+Retirement first applied the portable recovery profile from step 3, because no sleep-capable snapshot of the original timers was available. Hanno then chose this Mac's intended settings in **System Settings → Lock Screen**: the display never turns off on battery or charger. While the display is on, powerd holds its own "Prevent sleep while display is on" assertion, so the Mac stays awake with the lid open and the screen on. Closing the lid sleeps the Mac. On battery, once the display is off (for example after locking), the 10-minute timer lets it sleep. On charger it does not idle-sleep. To restore these settings from the command line:
 
-The checks verified configuration and absence from startup. No physical lid-close, idle-sleep, or logout test was run during retirement. T3 Code still owns its separate idle assertion during agent work. Once the Mac sleeps, Mac-hosted T3 connections and local agents can pause until it wakes.
+```sh
+sudo /usr/bin/pmset -b standby 1 hibernatemode 3 sleep 10 displaysleep 0
+sudo /usr/bin/pmset -c standby 1 hibernatemode 3 sleep 0 displaysleep 0
+sudo /usr/bin/pmset disablesleep 0
+```
+
+The app's support files and logs were kept for recovery.
+
+Physical checks after retirement, from `pmset -g log` and the boot time:
+
+- **Lid close:** the Mac entered `Clamshell Sleep` on battery at 17:13:07 and woke when the lid opened at 17:15:03.
+- **Restart:** the Mac rebooted at 17:18:24. After login the app, its process, its login and background entries, its launchd job and its sudoers rule were all absent, and `SleepDisabled` stayed `0`.
+- **Idle sleep with the lid open** was not tested. With the display set to Never, the Mac deliberately stays awake.
+
+T3 Code still owns its separate idle assertion during agent work. Once the Mac sleeps, Mac-hosted T3 connections and local agents can pause until it wakes.
 
 The DMG from the [published release](https://github.com/HannoJacobs/AmphetamineXL/releases/tag/v2.3.3) was downloaded and mounted read-only for verification.
 
