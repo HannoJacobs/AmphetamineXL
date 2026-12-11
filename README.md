@@ -63,7 +63,7 @@ pmset -g log | grep -E "Sleep|Wake|Clamshell" | tail -20
 ## Usage
 
 - **Caffeine ON** = aggressive max-awake machine state while the app is active
-- **Caffeine OFF** = app stays resident, but your normal sleep-capable machine settings are restored
+- **Caffeine OFF** stops the app's keep-awake activity and reapplies its saved power settings. If the saved settings already disabled sleep, macOS still needs a separate reset.
 - Click to toggle. Optional: enable "Launch at Login"
 
 **Lid closed:** screen locks → display off → mouse jiggle active → Mac stays awake
@@ -71,12 +71,14 @@ pmset -g log | grep -E "Sleep|Wake|Clamshell" | tail -20
 
 ## Recovery + Rollback
 
+To remove the app from a Mac and regain normal sleep, follow the [uninstall and reactivation procedure](docs/ROLLBACK.md#uninstall-and-restore-macos-sleep).
+
 - Baseline rollback artifacts live in `~/Library/Application Support/AmphetamineXL/Rollback/`
 - Session diagnostics live in `~/Library/Application Support/AmphetamineXL/Logs/`
 - Runtime contract:
 
 - Caffeine ON: `legacy-max-awake`
-- Caffeine OFF or app quit: restore the captured normal machine state
+- Caffeine OFF or app quit: restore the captured machine state
 - Full rollback details: [docs/ROLLBACK.md](docs/ROLLBACK.md)
 
 ## License
