@@ -1,5 +1,9 @@
 # AmphetamineXL — Agent Briefing
 
+## Hanno's Mac
+
+AmphetamineXL was retired from Hanno's Mac on 11 December 2026. Keep it uninstalled, with login launch disabled. Source changes, local builds, and GitHub releases use the disposable packaging workflow. Install or launch the app on this Mac only when Hanno explicitly asks to [reactivate it](docs/ROLLBACK.md#reactivate-later).
+
 ## Local builds, no GitHub Actions
 
 We don't use GitHub Actions on Hanno's personal projects. There are no workflows here and nothing builds when you push. Do not add a workflow or use Actions. GitHub Pages still publishes `docs/` by itself.
@@ -20,7 +24,6 @@ AmphetamineXL is a macOS menu bar app that prevents Apple Silicon clamshell slee
 - **GitHub**: `HannoJacobs/AmphetamineXL`
 - **GitHub Pages**: `docs/` folder on `main` → https://hannojacobs.github.io/AmphetamineXL/
 - **Current release**: v2.3.3
-- **Current repo state**: v2.3.3 `main`
 
 ---
 
@@ -113,25 +116,9 @@ Binary lands in `~/Library/Developer/Xcode/DerivedData/AmphetamineXL-*/Build/Pro
 
 ---
 
-## How to Deploy Locally After Build
+## Full Send for an App Release
 
-```bash
-pkill -x AmphetamineXL 2>/dev/null || true
-sleep 1
-BINARY=$(find ~/Library/Developer/Xcode/DerivedData -path "*/Release/AmphetamineXL" -type f 2>/dev/null | head -1)
-cp "$BINARY" /Applications/AmphetamineXL.app/Contents/MacOS/AmphetamineXL
-/usr/libexec/PlistBuddy -c "Set :CFBundleVersion X.Y" /Applications/AmphetamineXL.app/Contents/Info.plist
-/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString X.Y" /Applications/AmphetamineXL.app/Contents/Info.plist
-open /Applications/AmphetamineXL.app
-sleep 2
-pgrep -x AmphetamineXL  # must return a PID
-```
-
----
-
-## Full Send Deploy Sequence
-
-"Full send" = bump version + update docs + commit + create GitHub release + push + install locally + verify.
+Use this sequence when the task calls for a new app release. For documentation changes, run the no-upload build and deliver the documentation through Git.
 
 ### Step 1 — Bump version in `create-dmg.sh`
 
@@ -162,15 +149,13 @@ git push origin main
 ./scripts/release.sh
 ```
 
-### Step 7 — Install locally (see deploy section above)
-
-### Step 8 — Verify
+### Step 7 — Verify delivery
 
 ```bash
-pgrep -x AmphetamineXL        # must print a PID
 gh release view vX.Y           # must show AmphetamineXL.dmg as an asset
-pmset -g assertions | grep AmphetamineXL  # must show assertions
 ```
+
+Check the packaged version and published DMG against the release you built. On Hanno's retired Mac, verify the bundle is absent from Applications, no AmphetamineXL process is running, and the app is absent from Login Items.
 
 ---
 
@@ -225,7 +210,7 @@ pmset -g | grep -E "standby|hibernatemode|autopoweroff"
 - **Network keepalive** — rotates 5 DNS hosts with UDP + TCP probes every 3s
 - **os.log** — subsystem `com.hannojacobs.AmphetamineXL`, category `SleepPrevention`
 - **Sleep/wake notifications** — willSleep, didWake, screensDidSleep, screensDidWake
-- **Runtime contract** — caffeine ON always resolves to `legacy-max-awake`; OFF/quit restores captured normal sleep-capable settings
+- **Runtime contract** — caffeine ON uses `legacy-max-awake`. OFF and quit reapply the captured settings, which can already disable sleep.
 - State persisted via `UserDefaults` key `"amphetamine_active"`
 
 ### MenuBarView.swift
@@ -247,7 +232,6 @@ pmset -g | grep -E "standby|hibernatemode|autopoweroff"
 - **Never remove the mouse jiggle** — it's the ONLY thing that prevents clamshell sleep on Apple Silicon
 - **Never create `.xcodeproj`** — SPM only
 - **Always create the GitHub release BEFORE running `scripts/release.sh`** — it uploads the DMG to the latest release
-- **Always verify with `pgrep` after deploy** — don't mark done without it
 - **Version lives in `create-dmg.sh`** only (not Package.swift)
 - **Use `onTapGesture` not `Button`** in MenuBarExtra window views
 

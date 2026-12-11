@@ -13,8 +13,8 @@ This repo is agent-operated. Hanno doesn't open Xcode. All changes are made via 
      xcodebuild -scheme AmphetamineXL -configuration Release \
      -destination "platform=macOS" build
    ```
-4. Deploy and test locally before pushing
-5. Full send deploy with the checklist in `AGENTS.md`
+4. Run `./scripts/release.sh --no-upload` before pushing to main. This verifies the build and DMG in a disposable workspace.
+5. Follow the [release sequence in AGENTS.md](../AGENTS.md#full-send-for-an-app-release) for an app release. Keep Hanno's Mac retired until he explicitly requests [reactivation](ROLLBACK.md#reactivate-later).
 
 ## Critical rules
 

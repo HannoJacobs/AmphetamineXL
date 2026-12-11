@@ -224,9 +224,7 @@
       <div class="badge">macOS 14+ &nbsp;·&nbsp; Apple Silicon &nbsp;·&nbsp; Free</div>
       <h1>⚡ AmphetamineXL</h1>
       <p class="tagline">
-        Close the lid. Put it in your backpack.<br>
-        Your Mac stays awake. Hotspot stays connected.<br>
-        <span style="color:#555;font-size:0.95em">The only app that actually prevents Apple Silicon clamshell sleep.</span>
+        A menu bar utility designed to keep a MacBook awake with the lid closed.
       </p>
       <a class="download-btn" href="https://github.com/HannoJacobs/AmphetamineXL/releases/latest/download/AmphetamineXL.dmg">
         <svg viewBox="0 0 20 20" fill="currentColor">
@@ -241,23 +239,23 @@
     <div class="features">
       <div class="feature">
         <div class="feature-icon">🖱️</div>
-        <h3>Actually works</h3>
-        <p>Synthetic HID events via CGEvent — the only technique Apple Silicon's SMC respects for clamshell sleep.</p>
+        <h3>Simulates activity</h3>
+        <p>Posts synthetic mouse movement while lid-closed mode is active.</p>
       </div>
       <div class="feature">
         <div class="feature-icon">🔒</div>
-        <h3>Auto-locks on close</h3>
-        <p>Lid closes → screen locks → display off. Open it up → password prompt. Stuff is safe.</p>
+        <h3>Screen lock</h3>
+        <p>Requests a screen lock and turns off the display when it detects lid close.</p>
       </div>
       <div class="feature">
         <div class="feature-icon">🌐</div>
-        <h3>Keeps hotspot alive</h3>
-        <p>Pings 5 DNS servers every 3s with UDP + TCP. iPhone hotspot won't drop.</p>
+        <h3>Network keepalive</h3>
+        <p>Sends DNS probes every 3 seconds. A remote connection can still drop.</p>
       </div>
       <div class="feature">
         <div class="feature-icon">🧠</div>
-        <h3>Smart lid detection</h3>
-        <p>Only activates when lid is closed. Screen dims and locks normally when open.</p>
+        <h3>Lid detection</h3>
+        <p>The mouse jiggle responds to lid state. The power profile stays active whenever caffeine is on.</p>
       </div>
     </div>
 
@@ -286,20 +284,19 @@
       <div class="step-label">Check sleep/wake history + lid state</div>
       <div class="code-block" onclick="copyCode(this)">pmset -g log | grep -E "Sleep|Wake|Clamshell" | tail -20 && /usr/sbin/ioreg -r -k AppleClamshellState | grep AppleClamshellState</div>
 
-      <div class="step-label">Runtime contract</div>
-      <div class="code-block" onclick="copyCode(this)">Caffeine ON => legacy-max-awake; Caffeine OFF or app quit => restore normal sleep-capable machine state</div>
+      <div class="step-label">Restore macOS sleep</div>
+      <p>Turning caffeine off or quitting reapplies the saved power settings. If those settings already disabled sleep, follow the <a href="https://github.com/HannoJacobs/AmphetamineXL/blob/main/docs/ROLLBACK.md#uninstall-and-restore-macos-sleep">uninstall and recovery procedure</a>.</p>
     </div>
 
     <div class="section">
       <h2>How it works</h2>
       <p>
-        Apple Silicon's SMC forces clamshell sleep on lid close, ignoring all software sleep prevention.
-        The only thing it respects is real HID activity. AmphetamineXL posts synthetic mouse events via
-        <code>CGEventCreateMouseEvent</code> every second — fooling the SMC into thinking a user is present.
+        While caffeine is active, AmphetamineXL changes macOS power settings and requests that the Mac stay awake.
+        It also posts synthetic mouse events using <code>CGEventCreateMouseEvent</code> in lid-closed mode.
       </p>
       <table class="defense-table">
         <tr><th>Layer</th><th>Interval</th><th>Purpose</th></tr>
-        <tr><td>🖱️ Mouse jiggle</td><td>1s</td><td>Prevents clamshell sleep (the key fix)</td></tr>
+        <tr><td>🖱️ Mouse jiggle</td><td>1s</td><td>Simulates user activity</td></tr>
         <tr><td>🔒 Auto-lock</td><td>On lid close</td><td>Locks screen + kills display</td></tr>
         <tr><td>🔋 IOKit assertions</td><td>Always</td><td>Prevents idle + system sleep</td></tr>
         <tr><td>☕ caffeinate -s -w &lt;app pid&gt;</td><td>Always while active</td><td>Kernel-level sleep prevention that dies automatically with the app</td></tr>

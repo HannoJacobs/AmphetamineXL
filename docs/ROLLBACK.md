@@ -49,11 +49,11 @@ Record the app bundle version and executable checksum, login registration, the a
 | System sleep | `SleepDisabled=1`, including immediately after graceful quit | Explicitly set to `0`. macOS reported that lid close causes sleep. |
 | Admin rule | `/etc/sudoers.d/amphetaminexl` gave passwordless `pmset` access | Removed the app's drop-in with admin authorization. `visudo -c` passed and a fresh noninteractive `sudo pmset` required a password. |
 
-The 10-minute system timer and 5-minute display timer use the portable recovery profile below. No sleep-capable snapshot of the original timers was available. The app's support files and logs were kept for recovery.
+The 10-minute system timer and 5-minute display timer use the portable recovery profile in step 3. No sleep-capable snapshot of the original timers was available. The app's support files and logs were kept for recovery.
 
 The checks verified configuration and absence from startup. No physical lid-close, idle-sleep, or logout test was run during retirement. T3 Code still owns its separate idle assertion during agent work. Once the Mac sleeps, Mac-hosted T3 connections and local agents can pause until it wakes.
 
-The [published DMG](https://github.com/HannoJacobs/AmphetamineXL/releases/expanded_assets/v2.3.3) was downloaded and mounted read-only for verification.
+The DMG from the [published release](https://github.com/HannoJacobs/AmphetamineXL/releases/tag/v2.3.3) was downloaded and mounted read-only for verification.
 
 - DMG SHA-256 `af109a2b342c87da9fd5618b71bb97959dc1b96b60a5605424f1842879e3122c`
 - Installed and DMG executable SHA-256 `f93967d3e00a56b688d3ace868c22e83a95d12fa71e24c78ecd51350215153ae`
@@ -61,6 +61,8 @@ The [published DMG](https://github.com/HannoJacobs/AmphetamineXL/releases/expand
 The executable and icon matched. The bundle's Info.plist differed. The Trash copy can restore the exact local bundle while it is retained. Automatic Trash cleanup can remove that copy, so use the verified DMG for later reinstallation.
 
 ## Build and release rollback
+
+Use the following procedures on a Mac where the owner has chosen to run AmphetamineXL. To regain normal macOS sleep, follow the [uninstall procedure](#uninstall-and-restore-macos-sleep).
 
 AmphetamineXL keeps two rollback paths ready at all times:
 
@@ -87,18 +89,11 @@ The fixed build also writes a baseline snapshot to:
 ~/Library/Application Support/AmphetamineXL/baseline-snapshot.json
 ```
 
-## Current Validation Position
-
-- Initial user inspection on 2026-04-02 indicates the current state appears to work well
-- This should still be treated as provisional until several weeks of real closed-lid use have passed
-- If that longer validation fails, rollback preference is the pre-change "nuclear option" baseline from before the recent cleanup, recovery, and runtime-profile changes
-
 ## Tier 1: Artifact Rollback
 
-Reinstall the frozen v2.2 app bundle or DMG if the fixed build proves insufficient.
+To return to the frozen v2.2 build, quit AmphetamineXL normally, verify the process and its helper exited, then open the backup DMG.
 
 ```bash
-pkill -x AmphetamineXL 2>/dev/null || true
 open ~/Library/Application\ Support/AmphetamineXL/Rollback/v2.2-baseline/AmphetamineXL-v2.2-baseline.dmg
 ```
 
@@ -166,14 +161,6 @@ Rollback immediately if any of these happen:
 - The app introduces unowned `pmset` drift
 - The new diagnostics logs are missing or incomplete during a failure
 - Multi-week real-world testing shows the current build is less reliable than the pre-change baseline
-
-## Preferred Fallback Order
-
-If the current build disappoints during the extended validation window, prefer rollback in this order:
-
-1. Pre-change "nuclear option" baseline from `~/Library/Application Support/AmphetamineXL/Rollback/v2.2-baseline/`
-2. Manual machine-state rollback to the known emergency state in Tier 3
-3. Only after rollback, investigate a new forward fix from logs and captured evidence
 
 ## Evidence Checklist
 

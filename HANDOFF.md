@@ -13,7 +13,6 @@ AmphetamineXL is a macOS menu bar app designed to keep the Mac awake with the li
 - GitHub: https://github.com/HannoJacobs/AmphetamineXL
 - Install location for reactivation is `/Applications/AmphetamineXL.app`.
 - Current release: v2.3.3
-- Current repo state: v2.3.3 `main`
 
 ## The Problem
 
