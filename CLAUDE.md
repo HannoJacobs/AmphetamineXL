@@ -1,5 +1,7 @@
 # AmphetamineXL — Claude Code Briefing
 
+AmphetamineXL was retired from Hanno's Mac on 11 December 2026. Keep it uninstalled and out of Login Items during builds and releases. Follow the [reactivation procedure](docs/ROLLBACK.md#reactivate-later) when Hanno explicitly requests it.
+
 ## Local builds, no GitHub Actions
 
 We don't use GitHub Actions on Hanno's personal projects. There are no workflows here and nothing builds when you push. Do not add a workflow or use Actions. GitHub Pages still publishes `docs/` by itself.
@@ -12,7 +14,7 @@ Full briefing: see `AGENTS.md`. This file is the concise session-start reference
 
 ---
 
-## How It Works (v2.3.3 `main`)
+## How It Works (v2.3.3)
 
 **The core fix is CGEvent mouse jiggle.** Every 1 second (only when lid is closed), posts `CGEventCreateMouseEvent(.mouseMoved)` to move cursor 1px right then back. WindowServer registers this as `UserIsActive` HID activity. The SMC respects HID activity and won't enter clamshell sleep.
 
@@ -42,7 +44,7 @@ This was reverse-engineered from Amphetamine's binary (their "Drive Alive" featu
 ### Active Runtime Contract
 
 - Caffeine ON: always `legacy-max-awake`
-- Caffeine OFF: app stays resident, but restores normal sleep-capable settings
+- Caffeine OFF reapplies the power settings captured on enable. The captured values can already disable sleep.
 - Old `fixed-default` values still decode from older session files, but are no longer used for normal runtime
 
 ## Key Files
@@ -54,20 +56,13 @@ This was reverse-engineered from Amphetamine's binary (their "Drive Alive" featu
 | `Sources/AmphetamineXL/AmphetamineXLApp.swift` | @main entry |
 | `create-dmg.sh` | DMG packaging, contains Info.plist with **VERSION** (bump here) |
 
-## Build + Deploy
+## Build
 
 ```bash
-# Build
 cd /Users/hannojacobs/Documents/Code/AmphetamineXL && \
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
   xcodebuild -scheme AmphetamineXL -configuration Release \
   -destination "platform=macOS" build
-
-# Deploy
-pkill -x AmphetamineXL 2>/dev/null; sleep 1
-BINARY=$(find ~/Library/Developer/Xcode/DerivedData -path "*/Release/AmphetamineXL" -type f 2>/dev/null | head -1)
-cp "$BINARY" /Applications/AmphetamineXL.app/Contents/MacOS/AmphetamineXL
-open /Applications/AmphetamineXL.app
 ```
 
 ## Debugging
@@ -79,16 +74,9 @@ pmset -g assertions | grep -E "AmphetamineXL|caffeinate|UserIsActive"
 pmset -g log | grep -E "Sleep|Wake|Clamshell" | tail -20
 ```
 
-## Full Send Deploy
+## Full Send
 
-1. Bump version in `create-dmg.sh` (CFBundleVersion + CFBundleShortVersionString)
-2. Update `CHANGELOG.md`
-3. Update ALL docs that reference version/features (`README.md`, `HANDOFF.md`, `CLAUDE.md`, `AGENTS.md`, `docs/index.html`, `docs/ARCHITECTURE.md`)
-4. Commit: `git add -A && git commit -m "vX.Y: <description>"`
-5. Create release BEFORE push: `gh release create vX.Y --title "vX.Y — <title>" --notes "..."`
-6. Push, then upload the DMG: `git push origin main && ./scripts/release.sh`
-7. Deploy locally (see above) + bump Info.plist via PlistBuddy
-8. Verify: `pgrep -x AmphetamineXL` + `gh release view vX.Y`
+Use the [release and verification sequence in AGENTS.md](AGENTS.md#full-send-for-an-app-release). Verify the published asset for an app release and confirm the local Mac remains retired.
 
 ## Critical Rules
 

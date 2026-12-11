@@ -1,28 +1,28 @@
 # AmphetamineXL — Handoff Document
 
-**Date:** 2026-04-02
-**Status:** ✅ WORKING — v2.3.3 `main`. Packaging now uses disposable Spotlight-excluded staging with exit cleanup. Active mode always uses the aggressive max-awake profile, while disable and quit restore normal sleep-capable settings. Initial real-world inspection on 2026-04-02 looks good, but longer validation is still in progress.
+**Date** 2026-12-11
+
+**Status** AmphetamineXL was removed from the Mac and its login registration was cleared. See the [retirement record and reactivation procedure](docs/ROLLBACK.md#mac-retirement-record--11-december-2026). v2.3.3 is the published release.
 
 ---
 
 ## What It Is
 
-AmphetamineXL — a macOS menu bar app that prevents Mac sleep when lid is closed.
+AmphetamineXL is a macOS menu bar app designed to keep the Mac awake with the lid closed.
 - Repo: `/Users/hannojacobs/Documents/Code/AmphetamineXL`
 - GitHub: https://github.com/HannoJacobs/AmphetamineXL
-- Installed: `/Applications/AmphetamineXL.app`
+- Install location for reactivation is `/Applications/AmphetamineXL.app`.
 - Current release: v2.3.3
-- Current repo state: v2.3.3 `main`
 
-## The Problem (solved)
+## The Problem
 
 MacBook (Apple Silicon) goes to Clamshell Sleep when lid closes, dropping iPhone hotspot. Need "backpack mode" — close lid, put in bag, everything stays connected.
 
 ## The Solution
 
-**CGEvent mouse jiggle** — the only technique that prevents Apple Silicon clamshell sleep without an external display.
+**CGEvent mouse jiggle** simulates user activity without an external display.
 
-Every 1 second, the app posts `CGEventCreateMouseEvent(.mouseMoved)` to move the cursor 1px right then back. WindowServer registers this as `UserIsActive` HID activity. The SMC respects HID activity and won't enter clamshell sleep.
+Every second, the app posts `CGEventCreateMouseEvent(.mouseMoved)` to move the cursor 1px right then back. WindowServer can record this as `UserIsActive`.
 
 **Discovery:** Reverse-engineered from Amphetamine's binary using `nm`, `strings`, and `otool`. Key symbols found:
 - `CGEventCreateMouseEvent` / `CGEventPost` (imports)
@@ -88,11 +88,10 @@ Detection: `AppleClamshellState` polled every 2s via IOKit `IOPMrootDomain`.
 ## Current Runtime Contract
 
 - Caffeine ON: always `legacy-max-awake`
-- Caffeine OFF: app remains in the menu bar, but restores normal sleep-capable settings
+- Caffeine OFF reapplies the power settings captured on enable. The captured values can already disable sleep.
 - App quit or crash recovery: restore previously owned `pmset` values before continuing
 
 ## Validation Status
 
 - Initial user inspection on 2026-04-02: current behavior appears to be working well
-- Extended validation window: user will keep testing over the coming weeks
-- If the current build proves unreliable in real-world use, preferred rollback target is the pre-change "nuclear option" baseline from before the recent cleanup/runtime changes, not further incremental weakening of the active wake strategy
+- December 2026: the user reported losing mobile T3 access with the lid closed. The cause was unverified. The retirement record captures the verified macOS changes and the steps to reactivate later.
