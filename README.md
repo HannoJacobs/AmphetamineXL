@@ -1,20 +1,18 @@
 # AmphetamineXL
 
-**Your Mac stays awake when the lid closes. Actually.**
-
-AmphetamineXL is a tiny macOS menu bar app that prevents your MacBook from sleeping when you close the lid — even on Apple Silicon, even without an external display, even on iPhone hotspot. One click. Works. No nonsense.
+AmphetamineXL is a macOS menu bar utility designed to keep a MacBook awake with the lid closed. The app's power assertions, mouse movement, and network probes do not guarantee a persistent remote connection.
 
 ## Why does this exist?
 
 On Apple Silicon Macs, closing the lid triggers a hardware-level "clamshell sleep" controlled by the SMC chip. This ignores IOKit assertions, `caffeinate`, `pmset` — every software-only approach.
 
-AmphetamineXL solves this by posting synthetic mouse events via `CGEventCreateMouseEvent` every second. The SMC sees real HID activity and won't enter clamshell sleep. This technique was reverse-engineered from Amphetamine's binary (their "Drive Alive" feature).
+AmphetamineXL posts synthetic mouse events via `CGEventCreateMouseEvent` every second in its lid-closed mode. The technique was adapted from Amphetamine's "Drive Alive" feature.
 
 ## What it does
 
 | Layer | Purpose |
 |-------|---------|
-| 🖱️ Mouse jiggle (1s) | Prevents clamshell sleep — the key fix |
+| 🖱️ Mouse jiggle (1s) | Simulates activity with the lid closed |
 | 🔒 Auto-lock on lid close | Locks screen + kills display backlight |
 | 🌐 Network keepalive (3s) | 5 DNS targets, keeps hotspot/Wi-Fi alive |
 | ☕ caffeinate + IOKit | Kernel + OS level sleep prevention |
@@ -30,7 +28,7 @@ xattr -cr /Applications/AmphetamineXL.app && open /Applications/AmphetamineXL.ap
 
 On first launch, AmphetamineXL will prompt once for your password to set up passwordless pmset access. This is a one-time setup.
 
-That's it. ⚡ appears in menu bar, caffeinated by default. Close your lid — Mac stays awake.
+The ⚡ icon appears in the menu bar. On first launch, caffeine is on by default.
 
 ## Install (build from source)
 
@@ -66,7 +64,7 @@ pmset -g log | grep -E "Sleep|Wake|Clamshell" | tail -20
 - **Caffeine OFF** stops the app's keep-awake activity and reapplies its saved power settings. If the saved settings already disabled sleep, macOS still needs a separate reset.
 - Click to toggle. Optional: enable "Launch at Login"
 
-**Lid closed:** screen locks → display off → mouse jiggle active → Mac stays awake
+**Lid closed:** the app requests a screen lock and display sleep, then starts the mouse jiggle.
 **Lid open:** no jiggle interference, but the active max-awake `pmset` profile is still held until you disable caffeine or quit the app
 
 ## Recovery + Rollback
